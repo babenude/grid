@@ -1,8 +1,8 @@
 <?php
 // Password config.php mein hai, jo GitHub par upload nahi hota
 if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
-defined('ADMIN_USER') || define('ADMIN_USER', 'admin');
-defined('ADMIN_PASSWORD') || define('ADMIN_PASSWORD', 'CHANGE_ME');
+defined('ADMIN_USER_HASH') || define('ADMIN_USER_HASH', '');
+defined('ADMIN_PASS_HASH') || define('ADMIN_PASS_HASH', '');
 const DATA_FILE = __DIR__ . '/grid-data.json';
 
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict']);
@@ -45,8 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $a = $_POST['action'] ?? '';
   if ($a === 'login') {
     sleep(1);
-    if (ADMIN_PASSWORD === 'CHANGE_ME' || strlen(ADMIN_PASSWORD) < 8) out(['error' => 'Pehle config.php mein password set karein'], 403);
-    if (!hash_equals(ADMIN_USER, $_POST['username'] ?? '') || !hash_equals(ADMIN_PASSWORD, $_POST['password'] ?? '')) out(['error' => 'Galat username ya password'], 403);
+    if (ADMIN_PASS_HASH === '') out(['error' => 'Pehle config.php set karein'], 403);
+    $u = password_verify($_POST['username'] ?? '', ADMIN_USER_HASH);
+    $pw = password_verify($_POST['password'] ?? '', ADMIN_PASS_HASH);
+    if (!$u || !$pw) out(['error' => 'Galat username ya password'], 403);
     session_regenerate_id(true);
     $_SESSION['admin'] = true;
     out(['ok' => 1]);
